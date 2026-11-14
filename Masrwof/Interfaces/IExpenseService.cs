@@ -9,7 +9,7 @@ namespace Masrwof.Interfaces
     {
         Expense GetExpenseById(Guid id);
         void UpdateExpense(Expense expense);
-        List<Expense> GetExpenses();
+        List<Expense> GetAllExpenses();
         void AddExpense(Expense expense);
         void DeleteExpense(Guid id);
         decimal GetTotalExpenses();

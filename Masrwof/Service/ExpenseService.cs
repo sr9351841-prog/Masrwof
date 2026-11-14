@@ -21,7 +21,7 @@ namespace Masrwof.Service
         {
             _context.Database.EnsureCreated();
         }
-        public List<Expense> GetExpenses()
+        public List<Expense> GetAllExpenses()
         {
             return _context.Expenses.OrderByDescending(e => e.Date).ToList();
         }
