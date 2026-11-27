@@ -3,6 +3,7 @@ using Masrwof.Interfaces;
 using Masrwof.Service;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Radzen;
 
 namespace Masrwof
 {
@@ -18,8 +19,11 @@ namespace Masrwof
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                 });
 
-            builder.Services.AddMauiBlazorWebView();
+            builder.Services.AddRadzenComponents();
 
+            builder.Services.AddMauiBlazorWebView();
+            builder.Services.AddSingleton<CategoryService>();
+            builder.Services.AddSingleton<ExpenseService>();
 #if DEBUG
     		builder.Services.AddBlazorWebViewDeveloperTools();
     		builder.Logging.AddDebug();
@@ -31,13 +35,15 @@ namespace Masrwof
             options.UseSqlite($"Data Source={dbPath}"),
             ServiceLifetime.Scoped);
 
-            builder.Services.AddScoped<IExpenseService, ExpenseService>();
 
+            builder.Services.AddScoped<IExpenseService, ExpenseService>();
+            builder.Services.AddScoped<ICategoryService, CategoryService>();
             var app = builder.Build();
 
             using (var scope = app.Services.CreateScope())
             {
                 var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                
                 context.Database.EnsureCreated();
             }
 

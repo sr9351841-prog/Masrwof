@@ -1,0 +1,63 @@
+﻿@page "/categories"
+@using Masrwof.Models
+@using Masrwof.Data
+@inject AppDbContext Db
+@inject CategoryService CategoryService
+<h3>قائمة التصنيفات</h3>
+<div style="display:flex; gap:10px; margin-bottom:15px;">
+    <input @bind="newName" placeholder="فئة جديدة"style="padding:8px;flex:1;"/>
+    <button @onclick="AddCategory" style="padding:8px 15px;">إضافة</button>
+    </div>
+@if (categories ==null || !categories.Any())
+{
+    <p>اضافة اول فئه</p>
+}
+else
+{
+    <table style="width:100%; border-collapse:collapse;">
+        <thead>
+            <tr style="background:#eee;">
+                <th style="padding:10px; text-align:right;">     اسم الفئه      </th>
+                <th style="padding:10px,">  حذف</th>
+                </tr>
+                </thead>
+                <tbody>
+            @foreach(var c in categories)
+            {
+                <tr style="border-bottom:10px solid #ddd;">
+                    <td style ="padding:10px;">@c.Name</td>
+                    <td style="padding :10px;">
+                        <button @onclick="() => DeleteCategory(c.Id)">حذف</button>
+                    </td>
+                    </tr>
+            }
+            </tbody>
+            </table>
+           
+            }
+    
+@code {
+    private List<Category> categories = new();
+    private string newName = "";
+    protected override void OnInitialized()
+    {
+        Load();
+    }
+    void Load()
+    {
+        categories = CategoryService.GetAllCategory();
+    }
+    void AddCategory()
+    {
+        if (string.IsNullOrWhiteSpace(newName)) return;
+        CategoryService.AddCategory(new Category {Id=Guid.NewGuid(), Name = newName });
+        newName = "";
+        Load();
+    }
+    void DeleteCategory(Guid id)
+    {
+        CategoryService.DeleteCategory(id);
+        Load();
+        
+    }
+}

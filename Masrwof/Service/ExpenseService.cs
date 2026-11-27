@@ -13,7 +13,8 @@ namespace Masrwof.Service
     public class ExpenseService : IExpenseService
     {
         private readonly AppDbContext _context;
-            public ExpenseService(AppDbContext context)
+            
+        public ExpenseService(AppDbContext context)
         {
             _context = context;
         }
@@ -21,26 +22,33 @@ namespace Masrwof.Service
         {
             _context.Database.EnsureCreated();
         }
+        
         public List<Expense> GetAllExpenses()
         {
             return _context.Expenses.OrderByDescending(e => e.Date).ToList();
         }
+
         public Expense GetExpenseById(Guid id)
         {
             return _context.Expenses.FirstOrDefault(e => e.Id == id);
         }
+        
         public void UpdateExpense(Expense expense)
         {
             if (expense == null) return;
+        
             _context.Expenses.Update(expense);
             _context.SaveChanges();
         }
+        
         public void AddExpense(Expense expense)
         {
             if (expense == null) return;
+        
             _context.Expenses.Add(expense);
             _context.SaveChanges();
         }
+        
         public void DeleteExpense(Guid id)
         {
             var expense = _context.Expenses.FirstOrDefault(e => e.Id == id);
@@ -50,8 +58,10 @@ namespace Masrwof.Service
                 _context.SaveChanges();
             }
         }
+        
         public decimal GetTotalExpenses()
         {
+        
             return _context.Expenses.Any() ? _context.Expenses.Sum(e => e.Amount) : 0;
         }
 

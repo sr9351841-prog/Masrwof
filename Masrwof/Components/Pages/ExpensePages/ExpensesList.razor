@@ -1,37 +1,27 @@
 ﻿@page "/expensesList"
+@page "/"
 
 @inject IExpenseService ExpenseService
 @inject NavigationManager Navigation 
+@inject IJSRuntime JS
 
 <div class="container mt-4" dir="rtl" style="text-align: right;">
             <div class = "d-flex justify-content-between align=items-center mb-4">
-<h2 class="text-primary fw-bold">سجل المصروفات</h2>
-
-<button class="btn btn-success px-4 fw-bold" @onclick='()=> Navigation.NavigateTo("/expense/add")'>
-اضافة مصروف                 
-</button>
+<h2 class="mb-0">سجل المصروفات</h2>
+        <button class="btn btn-primary" @onclick='() => Navigation.NavigateTo("/expense/add")'> اضافة مصروف</button>
 </div>
 
-<div class="card bg-light border shadow-sm mb-4">
-    <div class="card-body text-center">
-        <span class="text-muted d-block mb-1">اجمالي المصروف</span>
-        <h3 class="text-danger fw-bold mb-0"> @ExpenseService.GetTotalExpenses().ToString("C2", CultureInfo.GetCultureInfo("ar-LY")) </h3>
-    </div>
-</div>
-
-<div class="card shadow-sm border-0">
-    <div class="card-body p-0">
-            @if (expenses == null || !expenses.Any())
-            {
-                <div class="text-center my-5 py-4">
-                    <p class="text-muted fs-5 mb-0">لاتوجد مصروفات مسجلة حاليا</p>
-                </div>
-            }
-            else
-            {
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0 text-center">
-                        <thead class="table-dark">
+<p class=" mb-3"><strong>:اجمالي المصروف</strong> @ExpenseService.GetTotalExpenses().ToString("C2", CultureInfo.GetCultureInfo("ar-LY")) </p>
+   
+    @if (!expenses.Any())
+    {
+        <p class="text-muted">لاتوجد مصروفات مسجلة حاليا</p>
+}
+else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-sm  text-center align-middle">
+                <thead>
                             <tr>
                                 <th>التاريخ</th>
                                 <th>العنوان</th>
@@ -41,44 +31,48 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach (var item in expenses)
-                            {
-                                <tr>
-                                    <td>@item.Date.ToString("yyyy-MM-dd")</td>
-                                    <td class="fw-semibold">@item.Name</td>
-                                    <td><span class="bage bg-info text-dark px-3 py-2">@item.Category</span> </td>
-                                    <td class="text-danger fw-bold">@item.Amount.ToString("C2", CultureInfo.GetCultureInfo("ar-lY"))</td>
-                                    <td> 
-                                        <div class="btn-group" role="group">
-
-                                            <button class="btn btn-sm btn-outline-secondary"onclick='()=> Navigation.NavigateTo($"/expense/view/{item.Id}")'>عرض</button>
-
-                                            <button class="btn btn-sm btn-outline-primary" @onclick='()=> Navigation.NavigateTo($"/expense/edit/{item.Id}")'>تعديل</button>
-
-                                            <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteExpense(item.Id)">حذف</button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
+            @foreach (var item in expenses)
+            {
+                <tr>
+                    <td>@item.Date.ToString("yyyy-MM-dd")</td>
+                    <td> @item.Name</td>
+                    <td> @item.Category</td>
+                    <td> @item.Amount.ToString("C2", CultureInfo.GetCultureInfo("ar-lY"))</td>
+      <td>
+ <button class="btn btn-sm btn-outline-secondary" @onclick='() => Navigation.NavigateTo($"/expense/view/{item.Id}")'>عرض</button>
+ <button class="btn btn-sm btn-outline-primary mx-1" @onclick='()=> Navigation.NavigateTo($"/expense/edit/{item.Id}")'>تعديل</button>
+ <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteExpense(item.Id)">حذف</button>
+     </td>
+                </tr>
             }
-          </div>
-     </div>
+        </tbody>
+      </table>
+   </div>
+            }
  </div>
 
 @code {
-    private List<Expense> expenses;
+    private List<Expense> expenses=new();
 
     protected override void OnInitialized()
+    {
+        LoadExpenses();
+    }
+
+    private void LoadExpenses()
     {
         expenses = ExpenseService.GetAllExpenses();
     }
 
-    private void DeleteExpense(Guid id)
+    private async Task DeleteExpense(Guid id)
     {
+        var confirmed = await JS.InvokeAsync<bool>("confirm", "هل انت متأكد من حذف هذا المصروف");
+        if (!confirmed)
+        {
+            return;
+        }
+
         ExpenseService.DeleteExpense(id);
-        expenses = ExpenseService.GetAllExpenses();
+        LoadExpenses();
     }
 }
